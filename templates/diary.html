@@ -17,7 +17,7 @@ window.onload = showEvents
             const events = await res.json()
             numbering.innerHTML = ''
             events.forEach(getEvent)
-}
+    }
 
 function getEvent(event){
     const li = document.createElement('li')
@@ -26,34 +26,46 @@ function getEvent(event){
     div.className = 'reminder'
     div.contentEditable = 'true'
     div.innerHTML = event.event
+    if (!event.event) {
+        setTimeout(() => {
+            if (!div.innerHTML.trim()) {
+            deleteEvent(event.id)
+            }
+        }, 10000)
+    }
     div.oninput = ()=> {
         clearTimeout(timer)
         timer = setTimeout(()=>{
-            saving(event.id)
+        saving(event.id)
         }, 3000)
     }
     const date = document.createElement('input')
     date.type = 'date'
     date.className = 'date'
     date.id = 'date'
+
     const color = document.createElement('input')
     color.type = 'color'
     color.id = 'color'
+    color.value = event.color? event.color:"black"
     bold = document.createElement('button')
     bold.textContent = 'B'
     bold.id = 'bold'
-    bold.onclick = ()=>textBold('bold')
-    color.oninput = ()=>{
-        clearTimeout(timer)
-        timer = setTimeout(()=>{
-        saving(event.id)
-        }, 1000)
-    }
+    let colorTimer;
 
+    bold.onclick = ()=>textBold('bold')
+    
+    color.oninput = ()=>{
+        clearTimeout(colorTimer) 
+        colorTimer = setTimeout(()=>{
+        saving(event.id)
+        }, 4000)
+    }
+    let dateTimer;
     date.oninput = ()=> {
-        clearTimeout(timer)
-        timer = setTimeout(()=>{
-            saving(event.id)
+        clearTimeout(dateTimer)
+        dateTimer = setTimeout(()=>{
+        saving(event.id)
         }, 5000)
     }
     //date.value = event.time
@@ -64,20 +76,16 @@ function getEvent(event){
         deleteEvent(event.id);
     }
 
-    date.value = event.time ? event.time : today
-    
-            const myToday = new Date();
-            myToday.setHours(0, 0, 0, 0);
-            eventDate.setHours(0, 0, 0, 0);
-
-            const diff = eventDate - myToday;
-            const diffDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
-
-            if (diffDays < 5) {
-                div.style.color = event.color|| 'black';
-                date.style.borderColor =event.color|| 'black';
-            }
-
+    date.value = event.time? event.time : ""//today
+    const myToday = new Date();
+    myToday.setHours(0, 0, 0, 0);
+    eventDate.setHours(0, 0, 0, 0);
+    const diff = eventDate - myToday;
+    const diffDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    if (diffDays < 5) {
+        div.style.color = event.color|| 'black';
+        date.style.borderColor =event.color|| 'black';
+    }
     li.appendChild(div) 
     li.appendChild(date)
     li.appendChild(color)
@@ -88,9 +96,9 @@ function getEvent(event){
         await fetch(`/saving/${id}`, {method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({reminder: div.innerHTML, date: date.value, color: color.value})
-    })
-    showEvents()
-}
+        })
+        if(date.value && div.innerHTML) showEvents()
+    }
 }   
 function textBold(bold){
     document.execCommand(bold, false)

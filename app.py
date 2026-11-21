@@ -24,7 +24,7 @@ cloudinary.config(
  #   database_url = database_url.replace('postgres://', 'postgresql://', 1)
 
 #app.config['SQLALCHEMY_DATABASE_URI'] = database_url
-app.config['SQLALCHEMY_DATABASE_URI'] ='sqlite:///note.db' # os.environ.get('DATABASE_URL')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
 #'sqlite:///note.db' #
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -402,10 +402,10 @@ def logout():
     return redirect(url_for('login'))
 
 if __name__=='__main__':
-    with app.app_context():
-        db.drop_all()
-        db.create_all()
-    #port = int(os.environ.get("PORT", 10000))  # fallback to 10000 if PORT not set
-    #app.run(host="0.0.0.0", port=port, debug=False)
+    #with app.app_context():
+     #   db.drop_all()
+    #    db.create_all()
+    port = int(os.environ.get("PORT", 10000))  # fallback to 10000 if PORT not set
+    app.run(host="0.0.0.0", port=port, debug=False)
     app.run(debug=True)
 

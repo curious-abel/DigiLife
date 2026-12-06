@@ -47,7 +47,7 @@
         delBtn.classList.add('btn', 'col-3');
         delBtn.id = 'delBtn'
         //btn.textContent = note.title;
-        //btn.title = note.title;   // 👈 this is the tooltip
+        btn.title = note.title;   // 👈 this is the tooltip
         delBtn.onclick = (e)=> {e.stopPropagation()
             const confirm = window.confirm("are you sure you want to delete this note?")
             if (!confirm) return
